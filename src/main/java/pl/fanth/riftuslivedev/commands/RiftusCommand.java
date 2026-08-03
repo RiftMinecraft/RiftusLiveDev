@@ -32,7 +32,18 @@ public class RiftusCommand extends BaseCommand {
     @Description("Adds a new plugin from a livekey")
     @CommandPermission("riftus.admin.addplugin")
     public void addPlugin(CommandSender sender, String liveKey) {
-        ProjectPlugin projectPlugin = ProjectManager.addLiveKeyAndLoad(liveKey, false);
+        if (RiftusLiveDev.instance().pluginConfiguration().liveKeys.contains(liveKey)) {
+            sender.sendMessage(Component.text("Plugin with this live key is already loaded!").color(NamedTextColor.RED));
+            return;
+        }
+
+        ProjectPlugin projectPlugin;
+        try {
+            projectPlugin = ProjectManager.addLiveKeyAndLoad(liveKey, false);
+        } catch (Exception e) {
+            sender.sendMessage(Component.text("Error occurred while adding plugin: " + e.getMessage()).color(NamedTextColor.RED) + ". See console for more details.");
+            throw new RuntimeException(e);
+        }
         if (projectPlugin == null) {
             sender.sendMessage(Component.text("Invalid live key!").color(NamedTextColor.RED));
             return;
